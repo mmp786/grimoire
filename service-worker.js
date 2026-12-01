@@ -1,7 +1,7 @@
-﻿import { config as unoConfig } from "/uno-config.js";
+﻿import { config as unoConfig } from "/grimoire/uno-config.js";
 
-const CACHE_NAME = '75c12a77-969c-4e36-8d20-af8984fd5ddf';
-const WEBAPP_PATH = '/';
+const CACHE_NAME = 'e6439fbf-ae66-4249-8abd-82f50efc695e';
+const WEBAPP_PATH = '/grimoire/';
 
 // Absolute paths, as WEBAPP_PATH may be relative (./); the worker sits at the root of the app
 const APP_ROOT = new URL(WEBAPP_PATH, self.location).pathname;

@@ -4,9 +4,9 @@
   "display": "standalone",
   "name": "Grimoire",
   "short_name": "Grimoire",
-  "start_url": "/index.html",
+  "start_url": "/grimoire/index.html",
   "theme_color": "#D998FA",
-  "scope": "/",
+  "scope": "/grimoire/",
   "icons": [
     {
       "src": "package_5668abb7f91733f5ae9f05c68eea9fd48c07ab2f/icon-16.png",
