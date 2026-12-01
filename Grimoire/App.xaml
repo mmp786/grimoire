@@ -1,0 +1,32 @@
+<Application x:Class="Grimoire.App"
+       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:um="using:Uno.Material"
+       xmlns:conv="using:Grimoire.Converters">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- Load WinUI resources -->
+        <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+        <um:MaterialTheme
+          ColorOverrideSource="ms-appx:///Styles/ColorPaletteOverride.xaml">
+          <!-- Brand font: Jost is registered via @font-face in WasmCSS/Fonts.css -->
+          <um:MaterialTheme.FontOverrideDictionary>
+            <ResourceDictionary>
+              <FontFamily x:Key="DefaultTextFontFamily">Jost</FontFamily>
+              <FontFamily x:Key="DefaultFontFamily">Jost</FontFamily>
+            </ResourceDictionary>
+          </um:MaterialTheme.FontOverrideDictionary>
+        </um:MaterialTheme>
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- Add resources here -->
+      <SolidColorBrush x:Key="CardBrush" Color="{ThemeResource SurfaceColor}" />
+      <conv:EntryKindToBrushConverter x:Key="KindBrush" />
+      <conv:DoneToDecorationConverter x:Key="DoneDeco" />
+
+    </ResourceDictionary>
+  </Application.Resources>
+
+</Application>

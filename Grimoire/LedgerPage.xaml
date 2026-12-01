@@ -1,0 +1,173 @@
+<Page x:Class="Grimoire.LedgerPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{ThemeResource BackgroundBrush}">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Header -->
+    <Grid Grid.Row="0" Padding="16,16,16,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Button Grid.Column="0"
+              Content="← Back"
+              Click="GoBack"
+              Padding="16,5"
+              FontSize="16"
+              FontWeight="SemiBold" />
+      <TextBlock Grid.Column="1"
+                 Text="Ledger"
+                 FontSize="24"
+                 FontWeight="Bold"
+                 VerticalAlignment="Center"
+                 Margin="10,0,0,0" />
+    </Grid>
+
+    <!-- Summary -->
+    <Border Grid.Row="1"
+            Background="{ThemeResource CardBrush}"
+            CornerRadius="14"
+            Padding="16,12"
+            Margin="16,4,16,8">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+          <TextBlock Text="Income" FontSize="12" Opacity="0.7" HorizontalAlignment="Center" />
+          <TextBlock x:Name="IncomeText" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+          <TextBlock Text="Expenses" FontSize="12" Opacity="0.7" HorizontalAlignment="Center" />
+          <TextBlock x:Name="ExpensesText" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+          <TextBlock Text="Balance" FontSize="12" Opacity="0.7" HorizontalAlignment="Center" />
+          <TextBlock x:Name="BalanceText" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Add entry: fields switch with the Expense / Income selection -->
+    <Border Grid.Row="2"
+            Background="{ThemeResource CardBrush}"
+            CornerRadius="14"
+            Padding="16,12"
+            Margin="16,0,16,8">
+      <StackPanel Spacing="8">
+        <RadioButtons x:Name="KindPicker" SelectionChanged="KindChanged">
+          <x:String>Expense</x:String>
+          <x:String>Income</x:String>
+        </RadioButtons>
+
+        <DatePicker x:Name="EntryDate" />
+
+        <!-- Expense: date, purchased from, amount, category -->
+        <StackPanel x:Name="ExpensePanel" Spacing="8">
+          <TextBox x:Name="PurchasedFromBox"
+                   PlaceholderText="Purchased from…"
+                   KeyDown="Field_KeyDown" />
+          <Grid ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="AmountBox"
+                     Grid.Column="0"
+                     PlaceholderText="Amount"
+                     KeyDown="Field_KeyDown" />
+            <TextBox x:Name="CategoryBox"
+                     Grid.Column="1"
+                     PlaceholderText="Category"
+                     KeyDown="Field_KeyDown" />
+          </Grid>
+        </StackPanel>
+
+        <!-- Income: date, event, booth fee, other cost, final total -->
+        <StackPanel x:Name="IncomePanel" Spacing="8" Visibility="Collapsed">
+          <TextBox x:Name="EventBox"
+                   PlaceholderText="Event…"
+                   KeyDown="Field_KeyDown" />
+          <Grid ColumnSpacing="10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="BoothFeeBox"
+                     Grid.Column="0"
+                     PlaceholderText="Booth fee"
+                     KeyDown="Field_KeyDown" />
+            <TextBox x:Name="OtherCostBox"
+                     Grid.Column="1"
+                     PlaceholderText="Other cost"
+                     KeyDown="Field_KeyDown" />
+          </Grid>
+          <TextBox x:Name="FinalTotalBox"
+                   PlaceholderText="Final total"
+                   KeyDown="Field_KeyDown" />
+        </StackPanel>
+
+        <Button Content="Add"
+                Click="AddEntry"
+                Padding="16,5"
+                Height="56"
+                MinWidth="110"
+                HorizontalAlignment="Right" />
+      </StackPanel>
+    </Border>
+
+    <!-- Entries -->
+    <ScrollViewer Grid.Row="3">
+      <StackPanel Padding="16,0,16,16">
+        <TextBlock x:Name="EmptyText"
+                   Text="No entries yet"
+                   Opacity="0.7"
+                   HorizontalAlignment="Center"
+                   Margin="0,24,0,0" />
+        <ItemsControl x:Name="EntriesControl">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Background="{ThemeResource CardBrush}" CornerRadius="12" Padding="12,10" Margin="0,6">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SummaryName}" FontSize="16" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding DisplayLine}" FontSize="12" Opacity="0.65" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding AmountText}"
+                             FontWeight="Bold"
+                             FontSize="16"
+                             VerticalAlignment="Center"
+                             Margin="10,0,4,0"
+                             Foreground="{Binding Kind, Converter={StaticResource KindBrush}}" />
+                  <Button Grid.Column="2"
+                          Content="×"
+                          Click="DeleteEntry"
+                          Background="Transparent"
+                          Foreground="{ThemeResource OnSurfaceBrush}"
+                          FontSize="20"
+                          FontWeight="SemiBold"
+                          Padding="10,4" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</Page>

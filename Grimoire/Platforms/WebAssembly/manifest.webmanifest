@@ -1,0 +1,10 @@
+{
+  "background_color": "#0A0A0C",
+  "description": "Task lists & bookkeeping for Cosy Craft Coven",
+  "display": "standalone",
+  "name": "Grimoire",
+  "short_name": "Grimoire",
+  "start_url": "/index.html",
+  "theme_color": "#D998FA",
+  "scope": "/"
+}
