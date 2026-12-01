@@ -1,0 +1,32 @@
+{
+  "background_color": "#0A0A0C",
+  "description": "Task lists & bookkeeping for Cosy Craft Coven",
+  "display": "standalone",
+  "name": "Grimoire",
+  "short_name": "Grimoire",
+  "start_url": "/index.html",
+  "theme_color": "#D998FA",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "package_5668abb7f91733f5ae9f05c68eea9fd48c07ab2f/icon-16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    },
+    {
+      "src": "package_5668abb7f91733f5ae9f05c68eea9fd48c07ab2f/icon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "package_5668abb7f91733f5ae9f05c68eea9fd48c07ab2f/icon-128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    },
+    {
+      "src": "package_5668abb7f91733f5ae9f05c68eea9fd48c07ab2f/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
