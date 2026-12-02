@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Grimoire.Models;
 using Grimoire.Services;
 
@@ -19,19 +20,19 @@ public static class Store
     /// <summary>Called once at startup, before the first page loads.</summary>
     public static void Load()
     {
-        Lists = Read<List<TodoList>>(TodosKey) ?? new();
-        Entries = Read<List<LedgerEntry>>(LedgerKey) ?? new();
+        Lists = Read(TodosKey, GrimoireJsonContext.Default.ListTodoList) ?? new();
+        Entries = Read(LedgerKey, GrimoireJsonContext.Default.ListLedgerEntry) ?? new();
     }
 
-    public static void SaveTodos() => Write(TodosKey, Lists);
-    public static void SaveLedger() => Write(LedgerKey, Entries);
+    public static void SaveTodos() => Write(TodosKey, Lists, GrimoireJsonContext.Default.ListTodoList);
+    public static void SaveLedger() => Write(LedgerKey, Entries, GrimoireJsonContext.Default.ListLedgerEntry);
 
-    private static T? Read<T>(string key) where T : class
+    private static T? Read<T>(string key, JsonTypeInfo<T> typeInfo) where T : class
     {
         try
         {
             var json = BrowserStorage.GetItem(key);
-            return string.IsNullOrEmpty(json) ? null : JsonSerializer.Deserialize<T>(json);
+            return string.IsNullOrEmpty(json) ? null : JsonSerializer.Deserialize(json, typeInfo);
         }
         catch
         {
@@ -40,11 +41,11 @@ public static class Store
         }
     }
 
-    private static void Write<T>(string key, T value)
+    private static void Write<T>(string key, T value, JsonTypeInfo<T> typeInfo)
     {
         try
         {
-            BrowserStorage.SetItem(key, JsonSerializer.Serialize(value));
+            BrowserStorage.SetItem(key, JsonSerializer.Serialize(value, typeInfo));
         }
         catch
         {
