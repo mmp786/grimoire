@@ -1,0 +1,9 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": "Grimoire/bin/Release/net10.0-browserwasm/publish/wwwroot",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"]
+  }
+}

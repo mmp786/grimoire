@@ -1,0 +1,111 @@
+// ===============================================================
+// Grimoire — shared two-household dataset security rules
+// Assumed Data Model (per Grimoire codebase)
+// ===============================================================
+//
+// Collection: lists   docId = guid string
+//   - name:     string (required, 1..200)      - list title
+//   - updatedAt: number (required, epoch ms)
+//
+// Collection: items   docId = guid string
+//   - listId:   string (required, 1..64)       - parent list id
+//   - text:     string (required, 1..1000)     - todo text
+//   - done:     bool (required)                - checked state
+//   - due:      string (optional, <=32)        - reminder date yyyy-MM-dd
+//   - updatedAt: number (required, epoch ms)
+//
+// Collection: ledger  docId = guid string
+//   - kind:         'expense' | 'income' (required)
+//   - date:         string (required, <=32)    - yyyy-MM-dd
+//   - purchasedFrom: string (optional, <=500)  - expense
+//   - event:        string (optional, <=500)   - income
+//   - category:     string (optional, <=200)   - expense
+//   - amount:       number (optional, >= 0)    - expense
+//   - boothFee:     number (optional, >= 0)    - income
+//   - otherCost:    number (optional, >= 0)    - income
+//   - finalTotal:   number (optional, >= 0)    - income
+//   - updatedAt:    number (required, epoch ms)
+//
+// Access model: single shared dataset — exactly two whitelisted UIDs
+// may read/write everything. No other authenticated user, and no
+// anonymous/unauthenticated caller, can touch any document.
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Household allowlist: the ONLY two accounts that may touch data ----
+    function isHouseholdMember() {
+      return request.auth != null
+        && request.auth.uid in ['Sj6P5AkaHYQj4GI3dTbCebal0wE2', '3ePHjOAA1vhRKe2JW06v36dnu8A2'];
+    }
+
+    // ---- Shared field helpers ----
+    function hasOnly(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+    function validUpdatedAt() {
+      return request.resource.data.updatedAt is number
+        && request.resource.data.updatedAt > 0;
+    }
+    function validString(field, maxLen) {
+      return request.resource.data[field] is string
+        && request.resource.data[field].size() > 0
+        && request.resource.data[field].size() <= maxLen;
+    }
+    function validOptionalString(field, maxLen) {
+      return !(field in request.resource.data)
+        || (request.resource.data[field] is string
+            && request.resource.data[field].size() <= maxLen);
+    }
+    function validOptionalNumber(field) {
+      return !(field in request.resource.data)
+        || (request.resource.data[field] is number
+            && request.resource.data[field] >= 0);
+    }
+
+    // ---- Todo lists ----
+    match /lists/{listId} {
+      allow read: if isHouseholdMember();
+      allow create, update: if isHouseholdMember()
+        && hasOnly(['name', 'updatedAt'])
+        && validString('name', 200)
+        && validUpdatedAt();
+      allow delete: if isHouseholdMember();
+    }
+
+    // ---- Todo items ----
+    match /items/{itemId} {
+      allow read: if isHouseholdMember();
+      allow create, update: if isHouseholdMember()
+        && hasOnly(['listId', 'text', 'done', 'due', 'updatedAt'])
+        && validString('listId', 64)
+        && validString('text', 1000)
+        && request.resource.data.done is bool
+        && validOptionalString('due', 32)
+        && validUpdatedAt();
+      allow delete: if isHouseholdMember();
+    }
+
+    // ---- Ledger entries ----
+    match /ledger/{entryId} {
+      allow read: if isHouseholdMember();
+      allow create, update: if isHouseholdMember()
+        && hasOnly(['kind', 'date', 'purchasedFrom', 'event', 'category',
+                    'amount', 'boothFee', 'otherCost', 'finalTotal', 'updatedAt'])
+        && request.resource.data.kind in ['expense', 'income']
+        && validString('date', 32)
+        && validOptionalString('purchasedFrom', 500)
+        && validOptionalString('event', 500)
+        && validOptionalString('category', 200)
+        && validOptionalNumber('amount')
+        && validOptionalNumber('boothFee')
+        && validOptionalNumber('otherCost')
+        && validOptionalNumber('finalTotal')
+        && validUpdatedAt();
+      allow delete: if isHouseholdMember();
+    }
+  }
+}

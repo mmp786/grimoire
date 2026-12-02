@@ -1,4 +1,5 @@
 using System;
+using Grimoire.Services;
 using Microsoft.Extensions.Logging;
 using Uno.Resizetizer;
 
@@ -43,10 +44,16 @@ public partial class App : Application
             // Load saved lists + ledger before the first page renders.
             Store.Load();
 
+            // Restore a remembered session (no-op if none or refresh fails offline).
+            _ = FirebaseAuth.TryRestoreAsync();
+
+            // Gate: remembered session -> app, otherwise -> login.
+            var startPage = FirebaseAuth.IsSignedIn ? typeof(MainPage) : typeof(LoginPage);
+
             // When the navigation stack isn't restored navigate to the first page,
             // configuring the new page by passing required information as a navigation
             // parameter
-            rootFrame.Navigate(typeof(MainPage), args.Arguments);
+            rootFrame.Navigate(startPage, args.Arguments);
         }
 
         MainWindow.SetWindowIcon();
